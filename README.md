@@ -41,7 +41,7 @@ SupportTicket.Api             Controllers, request/response models, validators
 | `SupportTicket.Application` | Use cases in `Services` (`TicketService`, `UserService`, `CategoryService`, `AuthService`), command/query objects, DTOs, and repository abstractions. |
 | `SupportTicket.Infrastructure` | `ApplicationDbContext`, EF Core entity configurations and migrations, repository implementations, ASP.NET Core Identity integration, JWT token generation, and dependency injection. |
 | `SupportTicket.Api` | HTTP layer: controllers, request/response contracts, FluentValidation validators, authorization policies, and application startup. |
-| `SupportTicket.Tests` | Domain, application, API, and infrastructure tests (xUnit, FluentAssertions, Moq, EF Core). |
+| `SupportTicket.Tests` | Domain, application, API, and infrastructure tests (xUnit, Moq, EF Core). |
 
 Business rules live in the domain entities. For example, a ticket can only be updated while `Open`, only resolved tickets can be reopened, and resolution requires the ticket to be `InProgress`. Application services coordinate these rules with repositories and persistence.
 
@@ -55,7 +55,7 @@ Business rules live in the domain entities. For example, a ticket can only be up
 - **JWT Bearer** authentication
 - **FluentValidation 12**
 - **OpenAPI** (`Microsoft.AspNetCore.OpenApi`)
-- **xUnit**, **FluentAssertions**, **Moq**, **Microsoft.AspNetCore.Mvc.Testing** for tests
+- **xUnit**, **Moq**, **Microsoft.AspNetCore.Mvc.Testing** for tests
 
 ---
 
@@ -199,9 +199,9 @@ Configuration lives in `SupportTicket.Api/appsettings.json`:
     "SqlServer": "Data Source=.;Initial Catalog=SupportTicketDb;Integrated Security=True;Encrypt=True;Trust Server Certificate=True"
   },
   "AdminAccount": {
-    "FirstName": "Khalid",
-    "LastName": "Younes",
-    "Username": "Kh-Yo",
+    "FirstName": "Admin first name",
+    "LastName": "Admin last name",
+    "Username": "username",
     "Email": "admin@example.com",
     "Password": "Password123!"
   }
