@@ -1,0 +1,257 @@
+@baseUrl = https://localhost:7033
+@ticketId = 00000000-0000-0000-0000-000000000001
+@categoryId = 1
+@agentId = 00000000-0000-0000-0000-000000000002
+@userId = 00000000-0000-0000-0000-000000000003
+
+# @name registerCustomer
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Alex",
+  "lastName": "Customer",
+  "username": "alex.customer",
+  "email": "alex.customer@example.com",
+  "password": "ChangeMe123!"
+}
+
+###
+# @name loginCustomer
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alex.customer@example.com",
+  "password": "ChangeMe123!"
+}
+
+###
+# @name loginAgent
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "agent@example.com",
+  "password": "ReplaceWithAgentPassword"
+}
+
+###
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "ReplaceWithAdminPassword"
+}
+
+###
+POST {{baseUrl}}/api/user/add/agent
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Sam",
+  "lastName": "Agent",
+  "username": "sam.agent",
+  "email": "sam.agent@example.com",
+  "password": "ChangeMe123!"
+}
+
+###
+POST {{baseUrl}}/api/user/add/admin
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Taylor",
+  "lastName": "Admin",
+  "username": "taylor.admin",
+  "email": "taylor.admin@example.com",
+  "password": "ChangeMe123!"
+}
+
+###
+GET {{baseUrl}}/api/category?PageNumber=1
+
+###
+GET {{baseUrl}}/api/category/{{categoryId}}
+
+###
+GET {{baseUrl}}/api/category/Technical%20Support
+
+###
+POST {{baseUrl}}/api/category
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Technical Support",
+  "description": "Help with product and technical issues."
+}
+
+###
+PUT {{baseUrl}}/api/category/{{categoryId}}
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Technical Support",
+  "description": "Updated description for technical issues."
+}
+
+###
+DELETE {{baseUrl}}/api/category/{{categoryId}}
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+###
+POST {{baseUrl}}/api/ticket
+Authorization: Bearer {{loginCustomer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "subject": "Unable to access my account",
+  "description": "The password reset link does not work.",
+  "categoryId": {{categoryId}}
+}
+
+###
+PUT {{baseUrl}}/api/ticket/{{ticketId}}
+Authorization: Bearer {{loginCustomer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "subject": "Cannot access my account",
+  "description": "The password reset link still does not work.",
+  "categoryId": {{categoryId}}
+}
+
+###
+PUT {{baseUrl}}/api/ticket/{{ticketId}}/assignment
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "priority": "High"
+}
+
+###
+PUT {{baseUrl}}/api/ticket/{{ticketId}}/taking
+Authorization: Bearer {{loginAgent.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "priority": "Medium"
+}
+
+###
+PUT {{baseUrl}}/api/ticket/admin/{{ticketId}}/priority
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "priority": "Critical"
+}
+
+###
+PUT {{baseUrl}}/api/ticket/agent/{{ticketId}}/priority
+Authorization: Bearer {{loginAgent.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "priority": "High"
+}
+
+###
+GET {{baseUrl}}/api/ticket/admin/details?TicketId={{ticketId}}
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+###
+GET {{baseUrl}}/api/ticket/agent/details?Subject=Unable%20to%20access%20my%20account
+Authorization: Bearer {{loginAgent.response.body.$.accessToken}}
+
+###
+GET {{baseUrl}}/api/ticket/customer/details?TicketId={{ticketId}}
+Authorization: Bearer {{loginCustomer.response.body.$.accessToken}}
+
+###
+GET {{baseUrl}}/api/ticket/admin?PageNumber=1&Status=Open&Priority=High&CategoryId={{categoryId}}&AgentId={{agentId}}&CustomerId={{userId}}&CreationDate=2025-01-01&LastUpdatingDate=2025-01-01&OrderBy=CreatedAt&Ascending=false
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+###
+GET {{baseUrl}}/api/ticket/agent?PageNumber=1&Status=InProgress&CategoryId={{categoryId}}&CustomerId={{userId}}&OrderBy=UpdatedAt&Ascending=false
+Authorization: Bearer {{loginAgent.response.body.$.accessToken}}
+
+###
+GET {{baseUrl}}/api/ticket/customer?PageNumber=1&Status=Open&CategoryId={{categoryId}}&CreationDate=2025-01-01&LastUpdatingDate=2025-01-01&OrderBy=CreatedAt&Ascending=false
+Authorization: Bearer {{loginCustomer.response.body.$.accessToken}}
+
+###
+DELETE {{baseUrl}}/api/ticket/admin/{{ticketId}}/unassign
+Authorization: Bearer {{loginCustomer.response.body.$.accessToken}}
+
+###
+POST {{baseUrl}}/api/ticket/customer/{{ticketId}}/reopen
+Authorization: Bearer {{loginCustomer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "reason": "The issue has returned."
+}
+
+###
+POST {{baseUrl}}/api/ticket/agent/{{ticketId}}/resolve
+Authorization: Bearer {{loginAgent.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "message": "The account access issue has been resolved."
+}
+
+###
+POST {{baseUrl}}/api/ticket/agent/{{ticketId}}/comments
+Authorization: Bearer {{loginAgent.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "text": "I am investigating this issue."
+}
+
+###
+POST {{baseUrl}}/api/ticket/customer/{{ticketId}}/comments
+Authorization: Bearer {{loginCustomer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "text": "Here is some additional information."
+}
+
+###
+POST {{baseUrl}}/api/ticket/{{ticketId}}/internal-notes
+Authorization: Bearer {{loginAgent.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "text": "Internal investigation notes."
+}
+
+###
+GET {{baseUrl}}/api/user?PageNumber=1
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+###
+GET {{baseUrl}}/api/user/details?UserId={{userId}}
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+###
+GET {{baseUrl}}/api/user/details?Username=alex.customer
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+###
+PUT {{baseUrl}}/api/user/inactive/{{userId}}
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+###
+PUT {{baseUrl}}/api/user/reactive/{{userId}}
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
